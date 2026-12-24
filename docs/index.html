@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Star Social | Interactive preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#343066,transparent 60%),#0c1022;color:#f7f8ff;font:16px/1.55 system-ui;min-height:100vh}main{max-width:980px;margin:auto;padding:5vw 5%}header,section{display:flex;align-items:center;justify-content:space-between;gap:12px}a,small{color:#b9baff}h1{font-size:clamp(26px,5vw,42px);letter-spacing:-1px;margin:0}p{color:#cbd1eb;overflow-wrap:anywhere}div{display:grid;grid-template-columns:28% 1fr;gap:22px;margin-top:32px}aside,article{min-width:0}button,input,textarea{font:inherit;border:none;border-radius:10px;padding:10px 14px}button{background:#bfc2ff;color:#131631;cursor:pointer;font-weight:600}button:hover{filter:brightness(1.2)}aside button{display:block;text-align:left;width:100%;margin:6px 0;background:transparent;color:#dde1ff;overflow-wrap:anywhere}aside button[aria-pressed=true]{background:#393963}input,textarea{width:100%;color:white;background:#10142a;border:1px solid #42466a;margin:8px 0}textarea{resize:vertical}form,li{padding:18px;background:#1c213c;border:1px solid #373c60;border-radius:16px;margin:14px 0}aside form{padding:10px}aside form button{color:#c4c7ff;margin:0}ul{list-style:none;padding:0}h2{margin:0;overflow-wrap:anywhere}li p{white-space:pre-wrap;margin-bottom:0}@media(max-width:650px){div{display:block}aside{margin-bottom:26px}aside button{display:inline-block;width:auto}header{flex-wrap:wrap}}
+</style>
+<main><header><h1>✦ Star Social</h1><a href="https://github.com/heba-afouri/galaxy-social-media">Django source ↗</a></header><p>Interactive preview · Sample communities and posts. Changes stay in this tab and reset on refresh.</p>
+<div><aside><small>GALAXIES</small><nav></nav><form id="create"><input required maxlength="30" aria-label="Galaxy name" placeholder="Galaxy name"><button>+ Create galaxy</button></form></aside><article><section><h2></h2><button id="join"></button></section><form id="compose"><textarea required maxlength="500" aria-label="Post" placeholder="Share a thought…"></textarea><button>Publish post</button></form><ul aria-live="polite"></ul></article></div></main>
+<script>
+const find = selector => document.querySelector(selector)
+const groups = [
+  {name:'Stargazers', joined:true, posts:[['Lina','What can I see with binoculars tonight?'],['Omar','Try the Moon near the terminator. The long shadows make the craters stand out.']]},
+  {name:'Photography', posts:[['Nour','Blue hour in Amman is my favorite time for street photography. Where do you shoot?']]},
+  {name:'Web developers', posts:[['Sam','What was the first project you deployed?']]}
+]
+let active = groups[0]
+function render(){
+  find('nav').replaceChildren(...groups.map(group => {
+    const button = document.createElement('button')
+    button.textContent = group.name
+    button.setAttribute('aria-pressed', group === active)
+    button.onclick = () => { active = group
+      find('#compose').reset()
+      render() }
+    return button
+  }))
+  find('h2').textContent = active.name
+  find('#join').textContent = active.joined ? 'Leave' : 'Join galaxy'
+  find('#compose').hidden = !active.joined
+  find('ul').replaceChildren(...active.posts.map(([author,text]) => {
+    const item = document.createElement('li')
+    item.textContent = author
+    const message = document.createElement('p')
+    message.textContent = text
+    item.append(message)
+    return item
+  }))
+}
+find('#join').onclick = () => {
+  active.joined = !active.joined
+  render()
+}
+find('#create').onsubmit = event => {
+  event.preventDefault()
+  const name = find('input').value.trim()
+  if (!name) return
+  active = groups.find(g => g.name.toLowerCase() === name.toLowerCase()) || {name, joined:true, posts:[]}
+  if (!groups.includes(active)) groups.unshift(active)
+  event.target.reset()
+  find('#compose').reset()
+  render()
+}
+find('#compose').onsubmit = event => {
+  event.preventDefault()
+  const message = find('textarea').value.trim()
+  if (!message || !active.joined) return
+  active.posts.unshift(['You',message])
+  event.target.reset()
+  render()
+}
+render()
+</script></html>
